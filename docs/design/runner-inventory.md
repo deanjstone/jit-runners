@@ -7,8 +7,8 @@ Refs #287. Read-only inventory taken 27 Dec 2026, with the design pick that foll
 | Machine | Runner | Source | Verdict |
 |---|---|---|---|
 | WSL2 laptop | `github-runner-wsl2-deploy@argus`, `@argus-config`, `@agent-memory`, `@memory-mcp` (4 standing, template unit enabled) | `systemctl --user list-unit-files` on the laptop | Proposed: `memory-mcp` retired (repo is due to retire); other three moved to jit-runners. |
-| Homelab | throwaway per-job runners from `jit-dispatcher` | private/220, homelab repo | Not inventoried here: needs read access to homelab (owner step). |
-| Windows | not checked | none in this worktree | Not inventoried: no access from this worktree. |
+| Homelab | `jit-dispatcher.service` (system) and one throwaway `jit-config-ba42bd.service` JIT runner | `systemctl` read on homelab, 27 Dec 2026 21:54 AEDT, posted on private#287 | Dispatcher stays (it is the per-machine dispatcher). Throwaway runner: retire with the private/220 switch. No `actions.runner*` or `github-runner*` user units. |
+| Windows | no `actions.runner*` services | `Get-Service -Name 'actions.runner*'` (exit 0), posted on private#287 | Nothing to move or retire. |
 
 Notes:
 - The laptop has no `actions.runner*` user units. Its runners use the `github-runner-wsl2-deploy@<name>` template from config.
