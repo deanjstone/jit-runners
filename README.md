@@ -33,6 +33,16 @@ Read this before you enrol a repository.
 2. For each service, copy its own `.env.example` and set the Bitwarden key names it declares.
 3. Check the BWS keys before a deploy: `bash scripts/check-bws-keys.sh --all`.
 
+## Machine profiles
+
+Each machine has a profile in `config/machines/<name>.env` (`MACHINE_KIND`, `MACHINE_SUDO`, `MACHINE_EVENTS`, `MACHINE_RUNNER_LABEL`). Rules from deanjstone/private#287: no `pull_request` on any machine, and no sudo on the laptop.
+
+- `bash scripts/check-machine-profile.sh config/machines/laptop.env` checks a profile from the shell.
+- The dispatcher reads its profile when `JIT_MACHINE_PROFILE_FILE` is set, and refuses to start on a profile that breaks those rules. Unset: no check. Setting it on a live machine is an owner step (deanjstone/private#220).
+- The laptop's deploy jobs use `docs/templates/laptop-deploy-job.yml`: runs on `[self-hosted, wsl2-deploy]`, push to `deploy` or manual dispatch only.
+
+Dispatch does not yet filter jobs by the profile's events or labels; the profile is checked at start-up only.
+
 ## Check
 
 - `pnpm --dir services/jit-dispatcher typecheck && pnpm --dir services/jit-dispatcher test` runs the dispatcher checks; CI runs the same on `ubuntu-latest`.
