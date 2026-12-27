@@ -215,3 +215,8 @@ test("a bad LINKS_TAILNET_HOST is refused even when the board URL is set", () =>
   const env = { LINKS_TAILNET_HOST: "box.example.com", QUEUE_WATCH_BOARD_URL: "http://b.example:1" };
   assert.throws(() => settingsFromEnv(env, "/home/runner"), /LINKS_TAILNET_HOST/);
 });
+
+test("the machine profile file is unset by default and set from JIT_MACHINE_PROFILE_FILE", () => {
+  assert.equal(settingsFromEnv({}, "/home/runner").machineProfileFile, undefined);
+  assert.equal(settingsFromEnv({ JIT_MACHINE_PROFILE_FILE: "/x/laptop.env" }, "/home/runner").machineProfileFile, "/x/laptop.env");
+});
