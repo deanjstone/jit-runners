@@ -1,0 +1,8 @@
+[Unit]
+Description=Repair flattened npm shims and the fnm PATH on every Actions runner
+
+[Service]
+Type=oneshot
+ExecStart=%h/repos/jit-runners/scripts/runner-node-guard.sh
+StandardOutput=journal
+StandardError=journal

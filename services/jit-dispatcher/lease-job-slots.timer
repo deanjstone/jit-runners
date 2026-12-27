@@ -1,0 +1,12 @@
+[Unit]
+Description=Every two minutes, set the CI job-slot count from the orchestrator leases
+
+[Timer]
+# 30 s after boot, then two minutes after each run finishes. No Persistent=: a run missed while the box
+# was off is worth nothing, because the answer it would give is out of date by the time it fires.
+OnBootSec=30s
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

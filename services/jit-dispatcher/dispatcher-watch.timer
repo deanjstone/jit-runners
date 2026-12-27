@@ -1,0 +1,11 @@
+[Unit]
+Description=Five-minute trigger for dispatcher-watch.service
+
+# OnCalendar, not OnBootSec + OnUnitActiveSec: a calendar trigger always has a next elapse. Five minutes
+# is "within minutes" for a dispatcher whose death queues every homelab job; the check is one systemctl show.
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+
+[Install]
+WantedBy=timers.target

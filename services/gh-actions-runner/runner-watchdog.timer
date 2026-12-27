@@ -1,0 +1,13 @@
+[Unit]
+Description=Five-minutely trigger for runner-watchdog.service
+
+[Timer]
+# The fault costs whatever the interval is: a wedge stalls CI until the next
+# tick. Five minutes keeps that under the time it takes to notice a PR is late,
+# while staying far below the 10-minute queue threshold the script applies, so
+# a genuine short queue is never even evaluated.
+OnBootSec=5min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

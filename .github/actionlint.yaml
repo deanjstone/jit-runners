@@ -1,0 +1,6 @@
+# The label every homelab runner carries (services/gh-actions-runner). Without it actionlint
+# rejects `runs-on: [self-hosted, homelab]` as an unknown label.
+self-hosted-runner:
+  labels:
+    - homelab
+    - deploy

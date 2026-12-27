@@ -1,0 +1,12 @@
+[Unit]
+Description=Clear a wedged GitHub Actions runner listener (deanjstone/argus#403)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# The deployment's tailnet host (LINKS_TAILNET_HOST), rendered by jit-dispatcher's install.sh from links.env.example; optional.
+EnvironmentFile=-%h/.config/homelab-ci/links.env
+ExecStart=%h/repos/jit-runners/services/gh-actions-runner/runner-watchdog.sh
+StandardOutput=journal
+StandardError=journal

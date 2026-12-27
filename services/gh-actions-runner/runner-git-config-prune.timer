@@ -1,0 +1,13 @@
+[Unit]
+Description=Quarter-hourly trigger for runner-git-config-prune.service
+
+[Timer]
+# actions/checkout appends a safe.directory line to ~/.gitconfig-runner twice per
+# job (about 1000 a day on homelab) and never removes them, and every git call in
+# every job parses the whole file. Fifteen minutes holds it to a few dozen lines;
+# a clean file costs one read and no writes.
+OnBootSec=3min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

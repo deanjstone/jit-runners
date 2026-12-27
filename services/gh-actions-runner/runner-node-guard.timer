@@ -1,0 +1,12 @@
+[Unit]
+Description=Quarter-hourly trigger for runner-node-guard.service
+
+[Timer]
+# A runner self-upgrade re-extracts externals.<version>/ with flattened npm
+# shims, and the first job needing npm after that fails. Fifteen minutes bounds
+# that window; a correct machine costs one directory walk and no writes.
+OnBootSec=2min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

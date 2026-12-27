@@ -1,0 +1,11 @@
+[Unit]
+Description=Collapse duplicate safe.directory lines in the runners' ~/.gitconfig-runner
+
+[Service]
+Type=oneshot
+ExecStart=%h/repos/jit-runners/scripts/runner-git-config.sh --prune
+# Cheap, but the disk is a 5400 rpm HDD that CI already saturates.
+IOSchedulingClass=idle
+Nice=19
+StandardOutput=journal
+StandardError=journal

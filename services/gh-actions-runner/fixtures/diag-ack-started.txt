@@ -1,0 +1,9 @@
+[@ACK@ INFO BrokerMessageListener] Acknowledging runner request 'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff'.
+[@ACK@ INFO ConfigurationStore] HasCredentials()
+[@ACK@ INFO CredentialManager] Creating credential type: OAuth
+[@ACK@ INFO GitHubActionsService] AAD Correlation ID for this token request: Unknown
+[@START@ INFO JobDispatcher] Job request 0 for plan cccccccc-dddd-4eee-8fff-000000000000 job bbbbbbbb-cccc-4ddd-8eee-ffffffffffff received.
+[@START@ INFO BrokerMessageListener] Received job status event. JobState: Busy
+[@START@ INFO Terminal] WRITE LINE: @START@: Running job: Deploy demo → demo
+[@START@ INFO JobDispatcher] Start renew job request 0 for job bbbbbbbb-cccc-4ddd-8eee-ffffffffffff.
+[@START@ INFO JobDispatcher] Successfully renew job bbbbbbbb-cccc-4ddd-8eee-ffffffffffff, job is valid till 01/01/2026 00:00:00

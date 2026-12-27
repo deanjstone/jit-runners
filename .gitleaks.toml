@@ -1,0 +1,45 @@
+# The scrub rules for this repository (an earlier issue, the secrets standard in dotfiles-old
+# docs/instructions/secrets.md): the shared personal-data rules (scripts/public-safe.gitleaks.toml,
+# vendored from dotfiles-old) plus the allowlists below. Run `bash scripts/scrub-scan.sh`: it exits
+# non-zero on a hit and never prints a value. Private values (tailnet names and addresses, LAN
+# ranges, the owner's email, the Access team domain) live in Bitwarden Secrets Manager under
+# HOMELAB_<KEY> and reach a service through the .env its deploy renders; see .env.example.
+#
+# An allowlist entry here names the one rule it silences and says why. Never loosen a rule to clear
+# a hit: move the value to BWS instead.
+title = "homelab scrub rules"
+
+[extend]
+path = "scripts/public-safe.gitleaks.toml"
+
+[[allowlists]]
+description = "The vendored links registry names the tailnet host (frontend ADR-0004; the scripts read it from links.json, never from a literal)"
+targetRules = ["tailnet-hostname"]
+paths = ['''(?:^|/)links\.json$''']
+
+[[allowlists]]
+description = "A systemd drop-in file name (user@1000-no-manager-oomd.conf) is not an email address: the instance part is a uid and the last label is a file extension"
+targetRules = ["personal-email"]
+regexes = ['''^user@[0-9]+-[a-z-]+\.conf$''']
+
+[[allowlists]]
+description = "A fixture host in the links test (box.example.ts.net) stands in for a tailnet host so the test never reads the real one"
+targetRules = ["tailnet-hostname"]
+paths = ['''scripts/test/links\.bats$''']
+
+[[allowlists]]
+description = "The placeholder tailnet name (invented-tailnet) in the dispatcher settings test stands in for a tailnet host override"
+targetRules = ["tailnet-hostname"]
+condition = "AND"
+paths = ['''services/jit-dispatcher/test/settings\.test\.ts$''']
+regexes = ['''^invented-tailnet\.ts\.net$''']
+
+[[allowlists]]
+description = "100.64.0.0/10 is Tailscale's CGNAT range, the same for every tailnet (smb.conf and ufw rules name it to admit the tailnet), so it identifies no one"
+targetRules = ["tailnet-ip"]
+regexes = ['''^100\.64\.0\.0$''']
+
+[[allowlists]]
+description = "The scrub scan's own test plants one fake value per rule (a tailnet address, a LAN range, an email) in a scratch directory to prove the scan fails on it and never prints it"
+targetRules = ["tailnet-ip", "lan-ip", "personal-email"]
+paths = ['''scripts/test/scrub-scan\.bats$''']

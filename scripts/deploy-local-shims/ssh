@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Stand-in for ssh, for the deploy.sh scripts that were written to run from WSL2 and ssh to
+# homelab. When the deploy job runs ON homelab, that host
+# is this machine, and ssh to itself needs a host key and an authorised key nobody set up.
+# scripts/deploy-service.sh puts this directory first on PATH for those scripts only.
+#
+#   ssh homelab <command>   runs <command> here through a shell, as sshd would, stdin intact
+#   ssh homelab             a shell reading stdin
+#   ssh <anything else>     the real ssh, arguments untouched
+#
+# The host name that means "here" is $DEPLOY_LOCAL_HOST (default homelab).
+set -euo pipefail
+
+LOCAL_HOST="${DEPLOY_LOCAL_HOST:-homelab}"
+
+if [[ "${1:-}" == "$LOCAL_HOST" ]]; then
+    shift
+    if (( $# == 0 )); then exec bash -s; fi
+    # sshd joins the arguments with spaces and hands the line to the user's shell.
+    exec bash -c "$*"
+fi
+exec "${DEPLOY_REAL_SSH:-/usr/bin/ssh}" "$@"

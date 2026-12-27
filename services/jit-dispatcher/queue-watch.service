@@ -1,0 +1,30 @@
+[Unit]
+Description=Weekly check of the CI queue wait against the per-class targets, alerting on the notice board
+Documentation=https://github.com/deanjstone/jit-runners/tree/main/docs/runbooks/jit-dispatcher.md
+# At most three runs in two hours: a persistent fault stays failed after the third.
+StartLimitIntervalSec=2h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+# node and bws live outside a user unit's default PATH: fnm's stable alias and ~/.local/bin.
+Environment=PATH=%h/.local/share/fnm/aliases/default/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Same optional overrides as the dispatcher (QUEUE_WATCH_* settings are in .env.example); the file may not exist.
+EnvironmentFile=-%h/.config/homelab-ci/jit-dispatcher.env
+# The deployment's tailnet host (LINKS_TAILNET_HOST), rendered by install.sh from links.env.example; optional.
+EnvironmentFile=-%h/.config/homelab-ci/links.env
+WorkingDirectory=%h/repos/jit-runners/services/jit-dispatcher
+ExecStart=%h/.local/share/fnm/aliases/default/bin/node src/queue-watch-main.ts
+# A few hundred sequential GitHub reads and one post: it must never compete with the jobs it is measuring.
+Nice=19
+IOSchedulingClass=idle
+MemoryMax=512M
+# Sequential GitHub reads across all enrolled repos can span up to two hourly rate-limit resets (pausing in-place
+# without discarding progress, an earlier issue); 3h leaves room for both waits plus the reads while still bounding a hang.
+TimeoutStartSec=3h
+# Exit 1 means some repo went unread even after in-process rate-limit waits (transient HTTP error or a still-exhausted
+# account window). Retry up to three times in two hours for transient failures.
+Restart=on-failure
+RestartSec=10min
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,24 @@
+# Slice for every self-hosted runner, installed by
+# scripts/apply-runner-memory.sh. actions-runner-memory.conf puts each
+# actions.runner.deanjstone-* unit here.
+#
+# The per-runner caps alone don't bound CI: two jobs can run at once (two job
+# slots), and each could take 3 GiB. The slice caps CI as a whole, so at least
+# ~4 GiB of the 7.6 GiB stays for user@1000 (peak 4.2 GiB) and system services.
+#
+# CPU is bounded the same way. Load averaged 7.5 once the homelab
+# took both agent loops, and CI CPU was one of three drivers. CPUQuota=200% is two
+# cores' worth, matching the two job slots (job-slot.sh); concurrency is
+# unchanged. CPUWeight=50 is half the default 100, so CI yields to the agent
+# sessions under contention instead of only being capped when idle.
+[Unit]
+Description=Self-hosted GitHub Actions runners
+Before=slices.target
+
+[Slice]
+MemoryAccounting=yes
+MemoryHigh=3584M
+MemoryMax=5G
+CPUAccounting=yes
+CPUQuota=200%
+CPUWeight=50

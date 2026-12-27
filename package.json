@@ -1,0 +1,17 @@
+{
+  "name": "jit-runners",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Just-in-time GitHub Actions runners for a machine you run yourself",
+  "packageManager": "pnpm@12.30.1",
+  "devDependencies": {
+    "@oxlint/plugins": "1.98.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000"
+  },
+  "scripts": {
+    "check": "bash scripts/check.sh",
+    "lint": "oxlint --type-aware ."
+  }
+}

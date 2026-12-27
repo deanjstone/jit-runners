@@ -1,0 +1,12 @@
+[Unit]
+Description=Remove superseded runner versions, stale _work and old _diag logs
+
+[Service]
+Type=oneshot
+ExecStart=%h/repos/jit-runners/services/gh-actions-runner/runner-prune.sh
+# The disk is a 5400 rpm HDD that CI already saturates: deleting ~0.75 GB trees
+# must wait for every other reader and writer.
+IOSchedulingClass=idle
+Nice=19
+StandardOutput=journal
+StandardError=journal

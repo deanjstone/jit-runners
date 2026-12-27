@@ -1,0 +1,17 @@
+[Unit]
+Description=Set the CI job-slot count from the orchestrator leases: 2 while WSL2 holds both, 1 otherwise
+Documentation=https://github.com/deanjstone/jit-runners/tree/main/docs/runbooks/jit-dispatcher.md
+
+[Service]
+Type=oneshot
+# sqlite3 lives in ~/.local/bin, which a user unit's default PATH may not carry.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/repos/jit-runners/services/jit-dispatcher/lease-job-slots.sh
+# One read-only db read and at most one small file write: it must never compete with the jobs it is sizing.
+Nice=19
+IOSchedulingClass=idle
+MemoryMax=64M
+# The script cuts the db read off after 10 s; this is the backstop.
+TimeoutStartSec=1min
+StandardOutput=journal
+StandardError=journal

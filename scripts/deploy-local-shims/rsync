@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Stand-in for rsync, the partner of the ssh shim next to it: `homelab:/path` means /path on
+# this machine when the deploy job runs on homelab. Arguments naming any other host go to the
+# real rsync untouched.
+set -euo pipefail
+
+LOCAL_HOST="${DEPLOY_LOCAL_HOST:-homelab}"
+args=()
+for arg in "$@"; do
+    if [[ "$arg" == "${LOCAL_HOST}:"* ]]; then
+        args+=("${arg#"${LOCAL_HOST}":}")
+    else
+        args+=("$arg")
+    fi
+done
+exec "${DEPLOY_REAL_RSYNC:-/usr/bin/rsync}" "${args[@]}"

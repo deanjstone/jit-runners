@@ -1,0 +1,21 @@
+# The commands CI jobs on the homelab runner rely on. One per line:
+#
+#   <command> <apt package, or - when apt does not provide it>
+#
+# check-ci-tools.sh looks each command up in a job shell's PATH, the one runner-env.sh writes into
+# the runner's .env: the fnm alias bin, the system dirs, then ~/.local/bin.
+# provision-ci-tools.sh installs the apt packages, so a rebuilt host gets them again. A tool
+# that only a login shell puts on its PATH does not count.
+sqlite3 sqlite3
+bats bats
+jq jq
+# GitHub's own apt repository (cli.github.com), added by hand; not Ubuntu's gh.
+gh -
+# The release tarball, installed by provision-ci-tools.sh step 1.
+pwsh -
+# fnm's default alias bin is a runner PATH entry; it is the corepack shim, which runs the version
+# packageManager pins. Without it on the job PATH pnpm/action-setup's fallback breaks.
+pnpm -
+# Bitwarden Secrets Manager CLI, a release binary in ~/.local/bin. Deploy jobs read their secrets
+# with it; one service's deploy failed with `bws: command not found`.
+bws -

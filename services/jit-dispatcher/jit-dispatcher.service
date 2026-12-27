@@ -1,0 +1,59 @@
+# The JIT-runner dispatcher: polls the enrolled repos for queued
+# [self-hosted, homelab] jobs and starts one throwaway runner per job. System scope, like the
+# standing runners it replaces, so it joins homelab-ci.slice and shares CI's memory, CPU and I/O
+# caps. Installed by install.sh as
+# /etc/systemd/system/jit-dispatcher.service; edit this copy and re-run install.sh.
+[Unit]
+Description=JIT-runner dispatcher: one throwaway GitHub Actions runner per queued homelab job
+Documentation=https://github.com/deanjstone/jit-runners/tree/main/services/jit-dispatcher
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=runner
+Group=runner
+Slice=homelab-ci.slice
+WorkingDirectory=/home/runner/repos/jit-runners/services/jit-dispatcher
+# A system service sources no login shell: the fnm default alias (never a versioned path) puts
+# node and pnpm on PATH, and ~/.local/bin holds bws.
+Environment=HOME=/home/runner
+Environment=NODE_ENV=production
+Environment=PATH=/home/runner/.local/share/fnm/aliases/default/bin:/home/runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# Backstop for an earlier issue: the dispatcher is a small polling loop whose heap stays well under this, so a leak ends
+# in a restart (runners survive it, KillMode=process) and not in a climb toward the 3G unit cap.
+Environment=NODE_OPTIONS=--max-old-space-size=160
+# Optional overrides (JIT_POLL_SEC, JIT_IO_FULL_MAX, ...): src/settings.ts and .env.example.
+EnvironmentFile=-/home/runner/.config/homelab-ci/jit-dispatcher.env
+# The deployment's tailnet host (LINKS_TAILNET_HOST), rendered by install.sh from links.env.example; optional.
+EnvironmentFile=-/home/runner/.config/homelab-ci/links.env
+ExecStart=/home/runner/.local/share/fnm/aliases/default/bin/node src/main.ts
+Restart=on-failure
+RestartSec=10
+# A restart or deploy must not kill jobs in flight: only the dispatcher itself is stopped, and the
+# runners it started finish their jobs. (A reboot still ends them.) The job-slot semaphore counts
+# them either way.
+KillMode=process
+SendSIGKILL=no
+TimeoutStopSec=30
+
+# Each runner is its own transient unit under homelab-ci.slice, with the
+# per-runner caps below, so systemd-oomd ends the one job using the memory and never this process. This
+# unit holds only the dispatcher: oomd leaves it for last, and a restart or crash of it ends no job.
+ManagedOOMPreference=avoid
+
+# Same per-runner caps as the standing runners (config/runner-memory/) and the same I/O class as
+# config/io-tuning/actions-runner-io.conf: CI yields to interactive services.
+MemoryHigh=3G
+MemoryMax=4G
+IOAccounting=yes
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+Nice=10
+# No NoNewPrivileges, ProtectHome or similar: the jobs it runs deploy with sudo and write all over
+# the home directory, exactly as the standing runners' jobs do.
+
+[Install]
+WantedBy=multi-user.target

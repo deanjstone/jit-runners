@@ -1,0 +1,28 @@
+# Secrets — never commit
+.env
+.env.local
+.env.*.local
+**/secrets/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Docker volumes (if bind-mounted locally)
+data/
+volumes/
+
+# Node tooling
+node_modules/
+
+# Python bytecode
+__pycache__/

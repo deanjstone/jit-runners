@@ -1,0 +1,12 @@
+[Unit]
+Description=Check every six hours whether the shared Trivy database is due a refresh
+
+[Timer]
+# Sydney time, so the checks sit at 00:20, 06:20, 12:20 and 18:20. The script downloads only when the
+# database it serves is over 12 h old, which is about twice a day; the other checks end in milliseconds.
+OnCalendar=*-*-* 00/6:20:00 Australia/Sydney
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Alert when the JIT-runner dispatcher is down or has stopped polling
+Documentation=https://github.com/deanjstone/jit-runners/tree/main/docs/runbooks/jit-dispatcher.md
+
+[Service]
+Type=oneshot
+# One systemctl show and one stat on the normal path; stay behind everything else.
+Nice=19
+IOSchedulingClass=idle
+ExecStart=%h/repos/jit-runners/services/jit-dispatcher/dispatcher-watch.sh
+StandardOutput=journal
+StandardError=journal

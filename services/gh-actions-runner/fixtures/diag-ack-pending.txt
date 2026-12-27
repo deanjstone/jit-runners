@@ -1,0 +1,13 @@
+[@PREV@ INFO JobDispatcher] Worker finished for job 11111111-2222-4333-8444-555555555555. Code: 100
+[@PREV@ INFO JobDispatcher] finish job request for job 11111111-2222-4333-8444-555555555555 with result: Succeeded
+[@PREV@ INFO Terminal] WRITE LINE: @PREV@: Job Build completed with result: Succeeded
+[@PREV@ INFO JobDispatcher] Stop renew job request for job 11111111-2222-4333-8444-555555555555.
+[@PREV@ INFO BrokerMessageListener] Received job status event. JobState: Online
+[@PREV@ INFO BrokerMessageListener] Get messages has been cancelled using local token source. Continue to get messages with new status.
+[@ACK@ INFO BrokerMessageListener] Acknowledging runner request 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'.
+[@ACK@ INFO ConfigurationStore] HasCredentials()
+[@ACK@ INFO ConfigurationStore] stored True
+[@ACK@ INFO CredentialManager] GetCredentialProvider
+[@ACK@ INFO CredentialManager] Creating type OAuth
+[@ACK@ INFO CredentialManager] Creating credential type: OAuth
+[@ACK@ INFO RSAFileKeyManager] Loading RSA key parameters from file /home/runner/actions-runner-demo/.credentials_rsaparams

@@ -1,0 +1,15 @@
+[Unit]
+Description=Refresh the shared Trivy binary and vulnerability database that CI jobs read
+Documentation=https://github.com/deanjstone/jit-runners/tree/main/docs/runbooks/jit-dispatcher.md
+
+[Service]
+Type=oneshot
+ExecStart=%h/repos/jit-runners/services/catchup-lane/catchup-heavy.sh %h/repos/jit-runners/services/jit-dispatcher/trivy-refresh.sh
+# The 1.6 GB database lands on a 5400 rpm HDD that CI already saturates: wait for every other reader and writer.
+IOSchedulingClass=idle
+Nice=19
+MemoryMax=1G
+# Three download attempts of up to a minute each, with a pause between.
+TimeoutStartSec=20min
+StandardOutput=journal
+StandardError=journal

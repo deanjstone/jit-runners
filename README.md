@@ -1,0 +1,46 @@
+# jit-runners (call sign: hermes)
+
+Just-in-time GitHub Actions runners for a machine you run yourself. A dispatcher polls the repos it is enrolled in, registers one ephemeral runner per queued job, and removes it when the job ends. The runner units, job slots and host memory caps that keep CI from starving the rest of the machine ship with it.
+
+## Layout
+
+- `services/jit-dispatcher`: the dispatcher (TypeScript, Node 22.18 or later). Its `.env.example` lists every setting; the GitHub token is read from Bitwarden Secrets Manager by name and is never written to disk.
+- `services/gh-actions-runner`: runner installation, user units, job slots, the watchdog and the pruner.
+- `scripts/`: the deploy and check harness (`check.sh`, `deploy-service.sh`, `promote.sh`), host memory policy (`apply-runner-memory.sh`) and the scrub scan.
+- `config/runner-memory`: systemd drop-ins that cap the runner slice.
+- `docs/runbooks`: the dispatcher runbook.
+
+## Trust model
+
+Read this before you enrol a repository.
+
+- Every job runs as the same user as the dispatcher. That user needs passwordless `sudo`, so any job step can become root and can read the machine token file. Enrol only repositories whose code you trust with the whole machine.
+- A public repository is served only for `deploy` jobs started by `push` to `deploy`, `workflow_dispatch` or `schedule` from the repository itself. A fork pull request queued just after a runner is registered can still take it, so set the repository's fork pull request approval to require approval for all external contributors before you enrol it.
+- Runner directories are hard-linked copies of one template, and jobs share one tool cache. A job can change what a later job runs.
+
+## Requirements
+
+- Linux with systemd user services.
+- Node 22.18 or later and pnpm.
+- `bats` for the shell suites.
+- A Bitwarden Secrets Manager machine token, in a file you name with `JIT_BWS_TOKEN_FILE`.
+- A GitHub token for the dispatcher, or a GitHub App (optional, for a separate API rate budget).
+
+## Configure
+
+1. Copy `.env.example` to `.env` and fill in the paths. Keep `.env` out of git.
+2. For each service, copy its own `.env.example` and set the Bitwarden key names it declares.
+3. Check the BWS keys before a deploy: `bash scripts/check-bws-keys.sh --all`.
+
+## Check
+
+- `pnpm --dir services/jit-dispatcher typecheck && pnpm --dir services/jit-dispatcher test` runs the dispatcher checks; CI runs the same on `ubuntu-latest`.
+- `bash scripts/check.sh` runs the shell and host suites. Those expect a Linux host with systemd and the runner user units; run them on that host, one at a time.
+
+## Deploy
+
+Services run from a deploy copy at `~/repos/jit-runners`, checked out at the `deploy` branch. Each service's `install.sh` is run by hand once, and `deploy.sh` runs after that on promotion. Promotion is a fast-forward of `deploy` to a commit already on `main`.
+
+## Licence
+
+Apache License 2.0. See [LICENSE](LICENSE).

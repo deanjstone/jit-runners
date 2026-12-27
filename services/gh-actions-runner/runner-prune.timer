@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily trigger for runner-prune.service
+
+[Timer]
+# 02:30 Sydney: the last slot of the 00:30-05:30 overnight window,
+# after man-db (02:20) and outside the owner's working hours, when CI is usually idle.
+OnCalendar=*-*-* 02:30:00 Australia/Sydney
+Persistent=true
+RandomizedDelaySec=0
+
+[Install]
+WantedBy=timers.target
