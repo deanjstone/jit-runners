@@ -14,6 +14,7 @@ import { pollEnrolled } from "./poll-only.ts";
 import { classifyJob, rankJobs } from "./rank.ts";
 import { RunnerHost } from "./runner-host.ts";
 import { settingsFromEnv } from "./settings.ts";
+import { loadMachineProfile } from "./machine-profile.ts";
 import { pruneToolCache } from "./cache-prune.ts";
 import { housekeepingPass, scheduleHousekeeping, startUp } from "./startup.ts";
 import { loopStateReader, TrunkRepoSource } from "./trunk-repos.ts";
@@ -30,6 +31,11 @@ const log = (line: string): void => {
 async function main(): Promise<void> {
   const pollOnly = process.argv.includes("--poll-only");
   const settings = settingsFromEnv(process.env, homedir());
+  if (settings.machineProfileFile !== undefined) {
+    // A profile that breaks the #287 rules stops the dispatcher before it polls or starts anything.
+    const profile = loadMachineProfile(settings.machineProfileFile);
+    log(`machine profile: ${profile.kind}, sudo ${profile.sudo ? "yes" : "no"}, labels ${profile.runnerLabels.join(",")}`);
+  }
 
   // With a GitHub App configured, its installation token has a rate limit of its own and the personal access token is
   // the fallback; a key that cannot be read leaves every owner on the personal token.

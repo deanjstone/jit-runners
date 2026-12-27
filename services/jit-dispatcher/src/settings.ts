@@ -21,6 +21,8 @@ export interface AppSettings {
 }
 
 export interface Settings {
+  /** The machine profile (config/machines/<name>.env) the dispatcher refuses to start without a valid one. Undefined: no profile check. */
+  machineProfileFile: string | undefined;
   enrolmentFile: string;
   drainFile: string;
   slotsFile: string;
@@ -99,6 +101,7 @@ export function settingsFromEnv(env: Record<string, string | undefined>, home: s
   const state = join(home, ".cache", "jit-dispatcher");
   const tailnetOverride = tailnetHostOverride(env);
   return {
+    machineProfileFile: env["JIT_MACHINE_PROFILE_FILE"] === "" ? undefined : env["JIT_MACHINE_PROFILE_FILE"],
     enrolmentFile: env["JIT_ENROLMENT_FILE"] ?? join(config, "jit-dispatcher.json"),
     drainFile: env["JIT_DRAIN_FILE"] ?? join(config, "jit-dispatcher.drain"),
     slotsFile: env["JOB_SLOTS_FILE"] ?? join(config, "job-slots"),
