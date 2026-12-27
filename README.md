@@ -8,13 +8,14 @@ Just-in-time GitHub Actions runners for a machine you run yourself. A dispatcher
 - `services/gh-actions-runner`: runner installation, user units, job slots, the watchdog and the pruner.
 - `scripts/`: the deploy and check harness (`check.sh`, `deploy-service.sh`, `promote.sh`), host memory policy (`apply-runner-memory.sh`) and the scrub scan.
 - `config/runner-memory`: systemd drop-ins that cap the runner slice.
+- `config/machines`: one profile per machine (`laptop.env`, `homelab.env`). Each is checked by `scripts/check-machine-profile.sh`: no machine serves `pull_request` jobs, and the laptop (`MACHINE_KIND=laptop`) gets no passwordless sudo. The dispatcher does not read these files yet; they are the reviewed rules for each machine.
 - `docs/runbooks`: the dispatcher runbook.
 
 ## Trust model
 
 Read this before you enrol a repository.
 
-- Every job runs as the same user as the dispatcher. That user needs passwordless `sudo`, so any job step can become root and can read the machine token file. Enrol only repositories whose code you trust with the whole machine.
+- On a homelab, every job runs as the same user as the dispatcher. That user needs passwordless `sudo`, so any job step can become root and can read the machine token file. Enrol only repositories whose code you trust with the whole machine. The laptop profile (`MACHINE_KIND=laptop`) gets no sudo, so this does not apply there.
 - A public repository is served only for `deploy` jobs started by `push` to `deploy`, `workflow_dispatch` or `schedule` from the repository itself. A fork pull request queued just after a runner is registered can still take it, so set the repository's fork pull request approval to require approval for all external contributors before you enrol it.
 - Runner directories are hard-linked copies of one template, and jobs share one tool cache. A job can change what a later job runs.
 
