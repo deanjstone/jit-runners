@@ -1,6 +1,7 @@
 [Unit]
 Description=Refresh the shared Trivy binary and vulnerability database that CI jobs read
 Documentation=https://github.com/deanjstone/jit-runners/tree/main/docs/runbooks/jit-dispatcher.md
+After=network-online.target loop-state-mcp.service ops-hub.service t3code.service
 
 [Service]
 Type=oneshot
@@ -10,6 +11,7 @@ IOSchedulingClass=idle
 Nice=19
 MemoryMax=1G
 # Three download attempts of up to a minute each, with a pause between.
-TimeoutStartSec=20min
+Environment=CATCHUP_JOB_MAX_SEC=1200
+TimeoutStartSec=156min
 StandardOutput=journal
 StandardError=journal
