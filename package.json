@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "description": "Just-in-time GitHub Actions runners for a machine you run yourself",
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0",
   "devDependencies": {
-    "@oxlint/plugins": "1.98.0",
-    "oxlint": "1.98.0",
+    "@oxlint/plugins": "1.99.0",
+    "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000"
   },
   "scripts": {
