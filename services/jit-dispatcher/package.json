@@ -4,7 +4,7 @@
   "private": true,
   "description": "Polls enrolled repos for queued homelab jobs and starts one ephemeral just-in-time runner per job (ADR-008 option c)",
   "type": "module",
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22.18"
   },
