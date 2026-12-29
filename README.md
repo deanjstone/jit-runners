@@ -11,6 +11,10 @@ Just-in-time GitHub Actions runners for a machine you run yourself. A dispatcher
 - `config/machines`: one profile per machine (`laptop.env`, `homelab.env`). Each is checked by `scripts/check-machine-profile.sh`: no machine serves `pull_request` jobs, and the laptop (`MACHINE_KIND=laptop`) gets no passwordless sudo. The dispatcher does not read these files yet; they are the reviewed rules for each machine.
 - `docs/runbooks`: the dispatcher runbook.
 
+## Source
+
+The moved files match `homelab@d53acee`; the changes left out are listed in [pull request #6](https://github.com/deanjstone/jit-runners/pull/6).
+
 ## Trust model
 
 Read this before you enrol a repository.
