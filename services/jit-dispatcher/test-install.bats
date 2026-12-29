@@ -289,6 +289,20 @@ STUB
     [ -x "$SRC_DIR/trivy-refresh.sh" ]
 }
 
+@test "the Trivy refresh service starts after the network and its neighbours, with its own job limit and a start timeout that covers the lane wait" {
+    grep -qx 'After=network-online.target loop-state-mcp.service ops-hub.service t3code.service' "$SRC_DIR/trivy-refresh.service"
+    grep -qx 'Environment=CATCHUP_JOB_MAX_SEC=1200' "$SRC_DIR/trivy-refresh.service"
+    # Lane wait 7200 + I/O wait 900 + job limit 1200 + kill grace 30 = 9330 s.
+    grep -qx 'TimeoutStartSec=156min' "$SRC_DIR/trivy-refresh.service"
+}
+
+@test "the catch-up wrapper stops a job at its own run-time limit" {
+    printf '7200.00 0.00\n' > "$BATS_TEST_TMPDIR/uptime"
+    CATCHUP_UPTIME_FILE="$BATS_TEST_TMPDIR/uptime" CATCHUP_JOB_MAX_SEC=1 \
+        run bash "$BATS_TEST_DIRNAME/../catchup-lane/catchup-heavy.sh" sleep 30
+    [ "$status" -eq 124 ]
+}
+
 @test "the Trivy refresh timer runs every six hours, in Sydney time, and catches up after downtime" {
     grep -Fqx 'OnCalendar=*-*-* 00/6:20:00 Australia/Sydney' "$SRC_DIR/trivy-refresh.timer"
     grep -qx 'Persistent=true' "$SRC_DIR/trivy-refresh.timer"
