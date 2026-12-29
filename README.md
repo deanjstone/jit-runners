@@ -13,7 +13,7 @@ Just-in-time GitHub Actions runners for a machine you run yourself. A dispatcher
 
 ## Source
 
-The moved files match `homelab@d53acee`; the changes left out are listed in [pull request #6](https://github.com/deanjstone/jit-runners/pull/6).
+Last synced from `homelab@d53acee`. The renames and the changes left out are listed in [pull request #6](https://github.com/deanjstone/jit-runners/pull/6).
 
 ## Trust model
 

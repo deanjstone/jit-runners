@@ -11,6 +11,7 @@ IOSchedulingClass=idle
 Nice=19
 MemoryMax=1G
 # Three download attempts of up to a minute each, with a pause between.
+# TimeoutStartSec covers lane wait 7200 + I/O wait 900 + this job limit 1200 + 30 s kill grace.
 Environment=CATCHUP_JOB_MAX_SEC=1200
 TimeoutStartSec=156min
 StandardOutput=journal
