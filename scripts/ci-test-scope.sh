@@ -33,6 +33,7 @@ while IFS= read -r path; do
     case "$path" in
         # The installer test runs src/main.ts as its preflight, so source changes reach both suites.
         services/jit-dispatcher/*) run[jit-dispatcher]=1; run[jit-dispatcher-shell]=1 ;;
+        services/catchup-lane/*) run[jit-dispatcher-shell]=1 ;;
         # install.sh pins the runner release refresh-template.sh downloads, and runner-env.sh writes
         # the template's .env; the jit-dispatcher shell suite copies both.
         services/gh-actions-runner/install.sh | services/gh-actions-runner/runner-env.sh)
