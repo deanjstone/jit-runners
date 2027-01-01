@@ -26,7 +26,7 @@ test("workflow_dispatch and schedule runs of the repo itself are served", () => 
 });
 
 test("the repo name is compared without regard to case", () => {
-  assert.equal(publicRefusal(deployJob({ headRepo: "DeanjStone/o-app" })), undefined);
+  assert.equal(publicRefusal(deployJob({ headRepo: "DeanjStone/O-App" })), undefined);
 });
 
 test("pull_request, pull_request_target and a push to any other branch are refused", () => {
@@ -38,7 +38,7 @@ test("pull_request, pull_request_target and a push to any other branch are refus
 });
 
 test("a fork's run is refused whatever its event, and a run that names no head repository is refused", () => {
-  assert.match(publicRefusal(deployJob({ headRepo: "someone/argus" })) ?? "", /someone\/argus/);
+  assert.match(publicRefusal(deployJob({ headRepo: "someone/o-app" })) ?? "", /someone\/o-app/);
   assert.match(publicRefusal(deployJob({ headRepo: undefined })) ?? "", /head repository/);
 });
 
