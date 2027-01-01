@@ -8,10 +8,10 @@ import { test } from "node:test";
 import { loopStateReader, parseTrunkRepos, TrunkRepoSource, type TrunkRepoRead } from "../src/trunk-repos.ts";
 
 test("reads the trunk_repos list from the record, lower-cased", () => {
-  assert.deepEqual([...parseTrunkRepos({ trunk_repos: ["deanjstone/frontend", "deanjstone/n-app", "DeanJStone/Spark"] })].sort(), [
-    "deanjstone/frontend",
+  assert.deepEqual([...parseTrunkRepos({ trunk_repos: ["deanjstone/f-app", "deanjstone/n-app", "DeanJStone/S-app"] })].sort(), [
+    "deanjstone/f-app",
     "deanjstone/n-app",
-    "deanjstone/spark",
+    "deanjstone/s-app",
   ]);
 });
 
@@ -73,13 +73,13 @@ async function withToken<T>(body: (tokenFile: string) => Promise<T>): Promise<T>
 }
 
 test("the reader POSTs directives_read to /mcp with the afk token and returns the list and version", async () => {
-  const server = await fakeLoopState(() => ({ status: 200, body: toolResult({ directives: { version: 35, record: { trunk_repos: ["deanjstone/a-app", "deanjstone/argus"] } } }) }));
+  const server = await fakeLoopState(() => ({ status: 200, body: toolResult({ directives: { version: 35, record: { trunk_repos: ["deanjstone/a-app", "deanjstone/o-app"] } } }) }));
   try {
     await withToken(async (tokenFile) => {
       const read = loopStateReader({ url: server.url, tokenFile, timeoutMs: 2000 });
       const result = await read();
       assert.equal(result.version, 35);
-      assert.deepEqual([...result.repos].sort(), ["deanjstone/a-app", "deanjstone/argus"]);
+      assert.deepEqual([...result.repos].sort(), ["deanjstone/a-app", "deanjstone/o-app"]);
     });
     const [request] = server.requests;
     assert.equal(request?.path, "/mcp");
@@ -174,7 +174,7 @@ test("the source reads on the first call and then at most once per refresh inter
   const source = new TrunkRepoSource({ read: reader.read, log: () => {}, now: time.now, refreshMs: 30_000 });
   reader.answer({ version: 1, repos: ["deanjstone/n-app"] });
   assert.deepEqual([...(await source.repos())], ["deanjstone/n-app"]);
-  reader.answer({ version: 2, repos: ["deanjstone/n-app", "deanjstone/spark"] });
+  reader.answer({ version: 2, repos: ["deanjstone/n-app", "deanjstone/s-app"] });
   time.advance(29_999);
   assert.equal((await source.repos()).size, 1);
   assert.equal(reader.calls(), 1);
@@ -194,7 +194,7 @@ test("the source says when the list it holds changes, with the directives versio
   await source.repos();
   assert.equal(logs.length, 1);
   assert.match(logs[0] ?? "", /trunk repos: 1 from loop-state directives v35/);
-  reader.answer({ version: 36, repos: ["deanjstone/a-app", "deanjstone/argus"] });
+  reader.answer({ version: 36, repos: ["deanjstone/a-app", "deanjstone/o-app"] });
   time.advance(10);
   await source.repos();
   assert.equal(logs.length, 2);

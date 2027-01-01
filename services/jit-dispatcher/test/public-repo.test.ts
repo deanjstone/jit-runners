@@ -4,13 +4,13 @@ import { publicQueue, publicRefusal } from "../src/public-repo.ts";
 import type { QueuedJob } from "../src/rank.ts";
 
 const deployJob = (overrides: Partial<QueuedJob> = {}): QueuedJob => ({
-  repo: "deanjstone/argus",
+  repo: "deanjstone/o-app",
   runId: 10,
   jobId: 11,
   event: "push",
   headBranch: "deploy",
   defaultBranch: "main",
-  headRepo: "deanjstone/argus",
+  headRepo: "deanjstone/o-app",
   labels: ["self-hosted", "homelab", "deploy"],
   createdAt: "2026-11-18T00:00:00Z",
   ...overrides,
@@ -26,7 +26,7 @@ test("workflow_dispatch and schedule runs of the repo itself are served", () => 
 });
 
 test("the repo name is compared without regard to case", () => {
-  assert.equal(publicRefusal(deployJob({ headRepo: "DeanjStone/Argus" })), undefined);
+  assert.equal(publicRefusal(deployJob({ headRepo: "DeanjStone/o-app" })), undefined);
 });
 
 test("pull_request, pull_request_target and a push to any other branch are refused", () => {

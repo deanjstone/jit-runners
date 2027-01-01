@@ -41,7 +41,7 @@ test("a pull request goes before a main push, which goes before a deploy push", 
 
 test("a deploy burst does not hold back a later PR check (config PR 1170 waited 50+ minutes behind one)", () => {
   const burst = Array.from({ length: 10 }, (_, index) =>
-    queuedFor(12 - index * 0.5, push("deploy", { repo: "deanjstone/argus", jobId: 100 + index })),
+    queuedFor(12 - index * 0.5, push("deploy", { repo: "deanjstone/o-app", jobId: 100 + index })),
   );
   const prCheck = queuedFor(3, { repo: "deanjstone/t-app", jobId: 7 });
   const ranked = rankJobs([...burst, prCheck], context());
@@ -50,7 +50,7 @@ test("a deploy burst does not hold back a later PR check (config PR 1170 waited 
 });
 
 test("class order holds across repos: another repo's PR beats this repo's older main push", () => {
-  const oldMain = queuedFor(20, push("main", { repo: "deanjstone/argus", jobId: 1 }));
+  const oldMain = queuedFor(20, push("main", { repo: "deanjstone/o-app", jobId: 1 }));
   const newPr = queuedFor(1, { repo: "deanjstone/l-app", jobId: 2 });
   assert.equal(rankJobs([oldMain, newPr], context())[0]?.repo, "deanjstone/l-app");
 });
@@ -63,7 +63,7 @@ test("within a class the oldest job goes first", () => {
 
 test("a push to main in a trunk repo ranks with pull requests, ahead of other repos' main pushes", () => {
   const trunk = context({ trunkRepos: new Set(["deanjstone/n-app"]) });
-  const otherMain = queuedFor(10, push("main", { repo: "deanjstone/argus", jobId: 1 }));
+  const otherMain = queuedFor(10, push("main", { repo: "deanjstone/o-app", jobId: 1 }));
   const trunkPush = queuedFor(1, push("main", { repo: "deanjstone/n-app", jobId: 2 }));
   const pr = queuedFor(5, { jobId: 3 });
   // FIFO inside the shared class: the PR (5 min) before the trunk push (1 min), both before the other main push.
@@ -82,7 +82,7 @@ test("the trunk list is matched case-insensitively and only for pushes to the de
   assert.equal(classifyJob(queuedFor(1, push("main", { repo: "DeanJStone/n-app" })), trunk).class, "trunk");
   assert.equal(classifyJob(queuedFor(1, push("deploy", { repo: "deanjstone/n-app" })), trunk).class, "deploy");
   assert.equal(classifyJob(queuedFor(1, push("feat/x", { repo: "deanjstone/n-app" })), trunk).class, "pr");
-  assert.equal(classifyJob(queuedFor(1, push("main", { repo: "deanjstone/argus" })), trunk).class, "main");
+  assert.equal(classifyJob(queuedFor(1, push("main", { repo: "deanjstone/o-app" })), trunk).class, "main");
 });
 
 test("a repo outside the trunk list gets no trunk class", () => {
@@ -111,7 +111,7 @@ test("the default branch is read per repo: master counts as main", () => {
 });
 
 test("a main push queued 30 minutes moves ahead of newer pull requests", () => {
-  const aged = queuedFor(31, push("main", { repo: "deanjstone/argus", jobId: 1 }));
+  const aged = queuedFor(31, push("main", { repo: "deanjstone/o-app", jobId: 1 }));
   const fresh = queuedFor(2, { jobId: 2 });
   const ranked = rankJobs([fresh, aged], context());
   assert.deepEqual(ids(ranked), [1, 2]);
@@ -119,7 +119,7 @@ test("a main push queued 30 minutes moves ahead of newer pull requests", () => {
 });
 
 test("a main push queued under 30 minutes still waits behind pull requests", () => {
-  const young = queuedFor(29, push("main", { repo: "deanjstone/argus", jobId: 1 }));
+  const young = queuedFor(29, push("main", { repo: "deanjstone/o-app", jobId: 1 }));
   const fresh = queuedFor(2, { jobId: 2 });
   assert.deepEqual(ids(rankJobs([young, fresh], context())), [2, 1]);
   assert.equal(classifyJob(young, context()).aged, false);
@@ -130,7 +130,7 @@ test("the main threshold is inclusive: exactly 30 minutes counts as aged", () =>
 });
 
 test("a deploy job queued 60 minutes moves ahead of newer pull requests and main pushes", () => {
-  const aged = queuedFor(61, push("deploy", { repo: "deanjstone/argus", jobId: 1 }));
+  const aged = queuedFor(61, push("deploy", { repo: "deanjstone/o-app", jobId: 1 }));
   const main = queuedFor(5, push("main", { jobId: 2 }));
   const pr = queuedFor(2, { jobId: 3 });
   assert.deepEqual(ids(rankJobs([pr, main, aged], context())), [1, 3, 2]);
