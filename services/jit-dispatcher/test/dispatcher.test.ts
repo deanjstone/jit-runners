@@ -190,7 +190,7 @@ beforeEach(() => {
 
 test("starts a runner for the highest-priority job across repos", async () => {
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-03T09:00:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-03T09:00:00Z" })],
     "deanjstone/l-app": [queued({ repo: "deanjstone/l-app", jobId: 2 })],
   };
   const summary = await build().tick();
@@ -384,82 +384,82 @@ test("once stopping it polls nothing at all, but still reaps finished runners", 
 
 const publicDeploy = (overrides: Partial<QueuedJob> = {}): QueuedJob =>
   queued({
-    repo: "deanjstone/argus",
+    repo: "deanjstone/o-app",
     event: "push",
     headBranch: "deploy",
-    headRepo: "deanjstone/argus",
+    headRepo: "deanjstone/o-app",
     labels: ["self-hosted", "homelab", "deploy"],
     ...overrides,
   });
 
 test("a public repo's push-to-deploy job gets a runner with the deploy label", async () => {
-  world.jobs = { "deanjstone/argus": [publicDeploy()] };
-  world.privateRepos = { "deanjstone/argus": false };
+  world.jobs = { "deanjstone/o-app": [publicDeploy()] };
+  world.privateRepos = { "deanjstone/o-app": false };
   const summary = await build().tick();
-  assert.deepEqual(world.minted, ["deanjstone/argus:jit-argus-1"]);
+  assert.deepEqual(world.minted, ["deanjstone/o-app:jit-o-app-1"]);
   assert.deepEqual(world.mintedLabels, [["deploy"]]);
   assert.deepEqual(summary.errors, []);
 });
 
 test("a public repo's workflow_dispatch and schedule jobs are served", async () => {
-  world.privateRepos = { "deanjstone/argus": false };
+  world.privateRepos = { "deanjstone/o-app": false };
   for (const event of ["workflow_dispatch", "schedule"]) {
     world.minted = [];
-    world.jobs = { "deanjstone/argus": [publicDeploy({ event, headBranch: "main" })] };
+    world.jobs = { "deanjstone/o-app": [publicDeploy({ event, headBranch: "main" })] };
     await build().tick();
     assert.equal(world.minted.length, 1, event);
   }
 });
 
 test("a public repo's pull_request job gets no runner, and the dispatcher says why", async () => {
-  world.jobs = { "deanjstone/argus": [publicDeploy({ event: "pull_request", headBranch: "feat/x", runId: 40, jobId: 41 })] };
-  world.privateRepos = { "deanjstone/argus": false };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ event: "pull_request", headBranch: "feat/x", runId: 40, jobId: 41 })] };
+  world.privateRepos = { "deanjstone/o-app": false };
   const summary = await build().tick();
   assert.deepEqual(world.minted, []);
   assert.deepEqual(summary.errors, []);
-  assert.match(world.logs.join("\n"), /warning: deanjstone\/argus is public and not served: job 41 \(run 40, pull_request on feat\/x\)/);
+  assert.match(world.logs.join("\n"), /warning: deanjstone\/o-app is public and not served: job 41 \(run 40, pull_request on feat\/x\)/);
 });
 
 test("a public repo's fork pull request gets no runner", async () => {
-  world.jobs = { "deanjstone/argus": [publicDeploy({ event: "pull_request", headBranch: "main", headRepo: "someone/argus" })] };
-  world.privateRepos = { "deanjstone/argus": false };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ event: "pull_request", headBranch: "main", headRepo: "someone/argus" })] };
+  world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.deepEqual(world.minted, []);
 });
 
 test("a fork's push event is refused even when it names the deploy branch", async () => {
-  world.jobs = { "deanjstone/argus": [publicDeploy({ headRepo: "someone/argus" })] };
-  world.privateRepos = { "deanjstone/argus": false };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ headRepo: "someone/argus" })] };
+  world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.deepEqual(world.minted, []);
 });
 
 test("a public repo with a fork job queued beside a deploy job gets no runner: the runner minted for one could take the other", async () => {
-  world.jobs = { "deanjstone/argus": [publicDeploy({ jobId: 1 }), publicDeploy({ jobId: 2, event: "pull_request", headBranch: "feat/x", headRepo: "someone/argus", labels: ["self-hosted", "homelab"] })] };
-  world.privateRepos = { "deanjstone/argus": false };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ jobId: 1 }), publicDeploy({ jobId: 2, event: "pull_request", headBranch: "feat/x", headRepo: "someone/argus", labels: ["self-hosted", "homelab"] })] };
+  world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.deepEqual(world.minted, []);
 });
 
 test("a held public repo does not stop a private repo's job from starting", async () => {
   world.jobs = {
-    "deanjstone/argus": [publicDeploy({ event: "pull_request" })],
+    "deanjstone/o-app": [publicDeploy({ event: "pull_request" })],
     "deanjstone/l-app": [queued({ repo: "deanjstone/l-app" })],
   };
-  world.privateRepos = { "deanjstone/argus": false };
+  world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.deepEqual(world.minted, ["deanjstone/l-app:jit-l-app-1"]);
 });
 
 test("a repo that goes public while enrolled is read as public again within the visibility interval", async () => {
-  world.jobs = { "deanjstone/argus": [publicDeploy({ event: "pull_request", headBranch: "feat/x", headRepo: "deanjstone/argus" })] };
-  world.privateRepos = { "deanjstone/argus": true };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ event: "pull_request", headBranch: "feat/x", headRepo: "deanjstone/o-app" })] };
+  world.privateRepos = { "deanjstone/o-app": true };
   const dispatcher = build();
   await dispatcher.tick();
   assert.equal(world.minted.length, 1, "served while private");
-  world.privateRepos = { "deanjstone/argus": false };
+  world.privateRepos = { "deanjstone/o-app": false };
   world.launched[0]?.exit(false);
-  world.jobs = { "deanjstone/argus": [publicDeploy({ event: "pull_request", headBranch: "feat/y", jobId: 2, headRepo: "deanjstone/argus" })] };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ event: "pull_request", headBranch: "feat/y", jobId: 2, headRepo: "deanjstone/o-app" })] };
   world.now += 16 * 60_000;
   await dispatcher.tick();
   assert.equal(world.minted.length, 1, "refused once public");
@@ -473,13 +473,13 @@ test("a private repo's pull request is served as before", async () => {
 
 test("one repo failing to poll does not stop the others", async () => {
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app" })],
     "deanjstone/l-app": [queued({ repo: "deanjstone/l-app" })],
   };
-  world.failing.add("deanjstone/argus");
+  world.failing.add("deanjstone/o-app");
   const summary = await build().tick();
   assert.deepEqual(world.minted, ["deanjstone/l-app:jit-l-app-1"]);
-  assert.match(summary.errors.join("\n"), /deanjstone\/argus/);
+  assert.match(summary.errors.join("\n"), /deanjstone\/o-app/);
 });
 
 test("a failing slot reading starts nothing and is reported, not read as an empty box", async () => {
@@ -714,7 +714,7 @@ test("the start log names the job's class", async () => {
 
 test("the start log marks a job the starvation guard moved ahead", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
-  world.jobs = { "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 8, event: "push", headBranch: "deploy", createdAt: "2026-11-06T03:50:00Z" })] };
+  world.jobs = { "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 8, event: "push", headBranch: "deploy", createdAt: "2026-11-06T03:50:00Z" })] };
   await build().tick();
   assert.match(world.logs.join("\n"), /queue head: job 8, run 1, push on deploy, weight 1, class=deploy,aged,label=deploy\)/);
 });
@@ -735,7 +735,7 @@ test("a Release test queued before a deploy job of the same promotion starts aft
 test("the start line names a Release test that went first because nothing else was queued", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", createdAt: "2026-11-06T04:59:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", createdAt: "2026-11-06T04:59:00Z" })],
   };
   await build().tick();
   assert.match(world.logs.join("\n"), /queue head: job 3, run 1, push on deploy, weight 1, class=deploy,release=after-deploys\)/);
@@ -744,9 +744,9 @@ test("the start line names a Release test that went first because nothing else w
 test("a Release test that waited 60 minutes starts first and is logged as aged, not as ranked last", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
   world.jobs = {
-    "deanjstone/argus": [
-      queued({ repo: "deanjstone/argus", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", createdAt: "2026-11-06T03:50:00Z" }),
-      queued({ repo: "deanjstone/argus", jobId: 4, event: "push", headBranch: "deploy", workflowName: "Deploy", createdAt: "2026-11-06T04:59:00Z" }),
+    "deanjstone/o-app": [
+      queued({ repo: "deanjstone/o-app", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", createdAt: "2026-11-06T03:50:00Z" }),
+      queued({ repo: "deanjstone/o-app", jobId: 4, event: "push", headBranch: "deploy", workflowName: "Deploy", createdAt: "2026-11-06T04:59:00Z" }),
     ],
   };
   await build().tick();
@@ -756,8 +756,8 @@ test("a Release test that waited 60 minutes starts first and is logged as aged, 
 test("a deploy burst does not hold back a later PR check", async () => {
   world.now = Date.parse("2026-11-06T01:05:00Z");
   world.jobs = {
-    "deanjstone/argus": Array.from({ length: 10 }, (_, index) =>
-      queued({ repo: "deanjstone/argus", jobId: 100 + index, event: "push", headBranch: "deploy", createdAt: "2026-11-06T00:52:00Z" }),
+    "deanjstone/o-app": Array.from({ length: 10 }, (_, index) =>
+      queued({ repo: "deanjstone/o-app", jobId: 100 + index, event: "push", headBranch: "deploy", createdAt: "2026-11-06T00:52:00Z" }),
     ),
     "deanjstone/t-app": [queued({ repo: "deanjstone/t-app", jobId: 7, createdAt: "2026-11-06T01:04:00Z" })],
   };
@@ -769,26 +769,26 @@ test("a deploy burst does not hold back a later PR check", async () => {
 test("a deploy job queued over an hour goes ahead of a newer PR check", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 1, event: "push", headBranch: "deploy", createdAt: "2026-11-06T03:55:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 1, event: "push", headBranch: "deploy", createdAt: "2026-11-06T03:55:00Z" })],
     "deanjstone/t-app": [queued({ repo: "deanjstone/t-app", jobId: 2, createdAt: "2026-11-06T04:58:00Z" })],
   };
   await build().tick();
-  assert.deepEqual(world.minted, ["deanjstone/argus:jit-argus-1"]);
+  assert.deepEqual(world.minted, ["deanjstone/o-app:jit-o-app-1"]);
 });
 
 test("a main push queued over 30 minutes goes ahead of a newer PR check; a younger one does not", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:29:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:29:00Z" })],
     "deanjstone/t-app": [queued({ repo: "deanjstone/t-app", jobId: 2, createdAt: "2026-11-06T04:58:00Z" })],
   };
   await build().tick();
-  assert.deepEqual(world.minted, ["deanjstone/argus:jit-argus-1"]);
+  assert.deepEqual(world.minted, ["deanjstone/o-app:jit-o-app-1"]);
 
   world.minted = [];
   world.logs = [];
   world.launched = [];
-  world.jobs["deanjstone/argus"] = [queued({ repo: "deanjstone/argus", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:31:00Z" })];
+  world.jobs["deanjstone/o-app"] = [queued({ repo: "deanjstone/o-app", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:31:00Z" })];
   await build().tick();
   assert.deepEqual(world.minted, ["deanjstone/t-app:jit-t-app-1"]);
 });
@@ -796,7 +796,7 @@ test("a main push queued over 30 minutes goes ahead of a newer PR check; a young
 test("a push to main in a trunk repo ranks with PR checks, ahead of another repo's main push", async () => {
   world.trunkRepos = new Set(["deanjstone/n-app"]);
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:50:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:50:00Z" })],
     "deanjstone/n-app": [queued({ repo: "deanjstone/n-app", jobId: 2, event: "push", headBranch: "main", createdAt: "2026-11-06T04:58:00Z" })],
   };
   await build().tick();
@@ -806,11 +806,11 @@ test("a push to main in a trunk repo ranks with PR checks, ahead of another repo
 
 test("the same push in a repo that is not a trunk repo is an ordinary main push", async () => {
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:50:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 1, event: "push", headBranch: "main", createdAt: "2026-11-06T04:50:00Z" })],
     "deanjstone/n-app": [queued({ repo: "deanjstone/n-app", jobId: 2, event: "push", headBranch: "main", createdAt: "2026-11-06T04:58:00Z" })],
   };
   await build().tick();
-  assert.deepEqual(world.minted, ["deanjstone/argus:jit-argus-1"]);
+  assert.deepEqual(world.minted, ["deanjstone/o-app:jit-o-app-1"]);
   assert.match(world.logs.join("\n"), /queue head: job 1, .*class=main\)/);
 });
 
@@ -1123,7 +1123,7 @@ test("a lane pass leaves the exit bookkeeping alone: its short queue is not the 
 
 // --- fair share: one running job per repo while another repo waits -------------
 
-const ARGUS = "deanjstone/argus";
+const ARGUS = "deanjstone/o-app";
 const BUDGET = "deanjstone/l-app";
 
 test("fair share: a burst from repo A does not hold the second slot while repo B waits", async () => {
@@ -1136,7 +1136,7 @@ test("fair share: a burst from repo A does not hold the second slot while repo B
   world.jobs[BUDGET] = [queued({ repo: BUDGET, jobId: 9, createdAt: "2026-11-03T10:05:00Z" })];
   await dispatcher.tick();
   assert.deepEqual(world.launched.map((runner) => runner.repo), [ARGUS, BUDGET], "B takes the second slot ahead of A's older jobs");
-  assert.match(world.logs.join("\n"), /started jit-l-app-2 for deanjstone\/l-app \(queue head: job 9, .*class=pr,fairshare=skip deanjstone\/argus\)/);
+  assert.match(world.logs.join("\n"), /started jit-l-app-2 for deanjstone\/l-app \(queue head: job 9, .*class=pr,fairshare=skip deanjstone\/o-app\)/);
 });
 
 test("fair share: repo A alone uses every free slot", async () => {
@@ -1185,7 +1185,7 @@ test("fair share applies first, then class order picks within the eligible set",
   };
   await dispatcher.tick();
   assert.equal(world.launched[1]?.repo, BUDGET, "A's pull request ranks first but A already runs a job and B waits");
-  assert.match(world.logs.join("\n"), /class=deploy,label=deploy,fairshare=skip deanjstone\/argus\)/);
+  assert.match(world.logs.join("\n"), /class=deploy,label=deploy,fairshare=skip deanjstone\/o-app\)/);
 });
 
 test("fair share: a weight-2 job starts only when both slots are free, and is its repo's one job", async () => {
@@ -1245,7 +1245,7 @@ test("a runner minted for a deploy job that is not the Release test carries the 
 test("a runner minted for the Release test, a CI job or a PR check carries no extra label", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
   world.jobs = {
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", createdAt: "2026-11-06T04:59:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", createdAt: "2026-11-06T04:59:00Z" })],
   };
   await build().tick();
   world.jobs = { "deanjstone/l-app": [queued({ repo: "deanjstone/l-app", jobId: 4, workflowName: "CI", createdAt: "2026-11-06T04:59:00Z" })] };
@@ -1257,8 +1257,8 @@ test("a runner minted for the Release test, a CI job or a PR check carries no ex
 test("a Release test that asks for the deploy label still gets a runner with it", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
   world.jobs = {
-    "deanjstone/argus": [
-      queued({ repo: "deanjstone/argus", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", labels: ["self-hosted", "homelab", "deploy"], createdAt: "2026-11-06T04:59:00Z" }),
+    "deanjstone/o-app": [
+      queued({ repo: "deanjstone/o-app", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", labels: ["self-hosted", "homelab", "deploy"], createdAt: "2026-11-06T04:59:00Z" }),
     ],
   };
   await build().tick();
@@ -1268,8 +1268,8 @@ test("a Release test that asks for the deploy label still gets a runner with it"
 test("a Release test that asks for the release-test label gets a runner with only that label, and the start line says so", async () => {
   world.now = Date.parse("2026-11-06T05:00:00Z");
   world.jobs = {
-    "deanjstone/argus": [
-      queued({ repo: "deanjstone/argus", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", labels: ["self-hosted", "homelab", "release-test"], createdAt: "2026-11-06T04:59:00Z" }),
+    "deanjstone/o-app": [
+      queued({ repo: "deanjstone/o-app", jobId: 3, event: "push", headBranch: "deploy", workflowName: "Release", labels: ["self-hosted", "homelab", "release-test"], createdAt: "2026-11-06T04:59:00Z" }),
     ],
   };
   await build().tick();
@@ -1297,8 +1297,8 @@ test("both regular slots held (one on heavy-lock.sh) makes a queued deploy-label
   world.jobs = {
     "deanjstone/a-app": [],
     "deanjstone/m-app-2": [],
-    "deanjstone/argus": [queued({ repo: "deanjstone/argus", jobId: 3, createdAt: "2026-12-05T07:25:00Z" })],
-    "deanjstone/atto": [deployJob("deanjstone/atto", { jobId: 4, workflowName: "Install on homelab", createdAt: "2026-12-05T07:26:00Z" })],
+    "deanjstone/o-app": [queued({ repo: "deanjstone/o-app", jobId: 3, createdAt: "2026-12-05T07:25:00Z" })],
+    "deanjstone/p-app": [deployJob("deanjstone/p-app", { jobId: 4, workflowName: "Install on homelab", createdAt: "2026-12-05T07:26:00Z" })],
   };
   // Two runners already occupy the box ceiling of two, so the deploy waits behind them.
   const summary = await dispatcher.tick();
@@ -1310,16 +1310,16 @@ test("both regular slots held (one on heavy-lock.sh) makes a queued deploy-label
 test("a second deploy job waits while the deploy slot is held, while a regular job still uses a free regular slot", async () => {
   world.capacity = 2;
   world.jobs = {
-    "deanjstone/atto": [deployJob("deanjstone/atto", { jobId: 1, createdAt: "2026-12-05T07:00:00Z" })],
+    "deanjstone/p-app": [deployJob("deanjstone/p-app", { jobId: 1, createdAt: "2026-12-05T07:00:00Z" })],
     "deanjstone/l-app": [deployJob("deanjstone/l-app", { jobId: 2, createdAt: "2026-12-05T07:01:00Z" })],
   };
   const dispatcher = build();
   await dispatcher.tick();
-  assert.equal(world.launched[0]?.repo, "deanjstone/atto");
+  assert.equal(world.launched[0]?.repo, "deanjstone/p-app");
   assert.equal(world.launched[0]?.deploySlot, true);
   world.launched[0]!.state = { exited: false, jobStarted: true };
   world.heldDeploy = 1;
-  world.jobs["deanjstone/atto"] = [];
+  world.jobs["deanjstone/p-app"] = [];
 
   // Second deploy job waits on the deploy slot.
   const second = await dispatcher.tick();
@@ -1339,8 +1339,8 @@ test("a Release test without the deploy label does not use the deploy slot when 
   world.capacity = 2;
   world.held = 2;
   world.jobs = {
-    "deanjstone/argus": [
-      queued({ repo: "deanjstone/argus", jobId: 1, event: "push", headBranch: "deploy", workflowName: "Release", labels: ["self-hosted", "homelab", "release-test"] }),
+    "deanjstone/o-app": [
+      queued({ repo: "deanjstone/o-app", jobId: 1, event: "push", headBranch: "deploy", workflowName: "Release", labels: ["self-hosted", "homelab", "release-test"] }),
     ],
   };
   const summary = await build().tick();
@@ -1353,7 +1353,7 @@ test("memory and I/O gates still hold back a deploy-slot job when the box is und
   world.held = 1;
   world.memory = { someAvg60: 25, fullAvg60: 5 };
   world.jobs = {
-    "deanjstone/atto": [deployJob("deanjstone/atto", { jobId: 1 })],
+    "deanjstone/p-app": [deployJob("deanjstone/p-app", { jobId: 1 })],
   };
   const summary = await build().tick();
   assert.equal(summary.started.length, 0);
@@ -1363,7 +1363,7 @@ test("memory and I/O gates still hold back a deploy-slot job when the box is und
 test("a running deploy-slot runner takes a box slot, so a second regular job waits at the ceiling", async () => {
   world.capacity = 2;
   world.jobs = {
-    "deanjstone/atto": [deployJob("deanjstone/atto", { jobId: 1 })],
+    "deanjstone/p-app": [deployJob("deanjstone/p-app", { jobId: 1 })],
   };
   const dispatcher = build();
   await dispatcher.tick();
@@ -1371,7 +1371,7 @@ test("a running deploy-slot runner takes a box slot, so a second regular job wai
   world.launched[0]!.state = { exited: false, jobStarted: true };
   world.heldDeploy = 1;
   world.jobs = {
-    "deanjstone/atto": [],
+    "deanjstone/p-app": [],
     "deanjstone/a-app": [queued({ repo: "deanjstone/a-app", jobId: 2 })],
     "deanjstone/m-app-2": [queued({ repo: "deanjstone/m-app-2", jobId: 3 })],
   };
@@ -1387,7 +1387,7 @@ test("deploySlots=0 disables the dedicated deploy slot so deploy jobs share regu
   world.held = 2;
   world.deploySlots = 0;
   world.jobs = {
-    "deanjstone/atto": [deployJob("deanjstone/atto", { jobId: 1 })],
+    "deanjstone/p-app": [deployJob("deanjstone/p-app", { jobId: 1 })],
   };
   const summary = await build().tick();
   assert.equal(summary.started.length, 0);
@@ -1396,7 +1396,7 @@ test("deploySlots=0 disables the dedicated deploy slot so deploy jobs share regu
 
 test("a deploy-label runner is marked to be left out of systemd-oomd candidates; a release-test runner and a plain CI runner are not", async () => {
   world.jobs = {
-    "deanjstone/atto": [deployJob("deanjstone/atto", { jobId: 1, createdAt: "2026-12-05T07:00:00Z" })],
+    "deanjstone/p-app": [deployJob("deanjstone/p-app", { jobId: 1, createdAt: "2026-12-05T07:00:00Z" })],
   };
   await build().tick();
   assert.equal(world.launched[0]?.deployRunner, true);
@@ -1418,8 +1418,8 @@ test("a private repo's job whose labels differ only in letter case is served", a
 });
 
 test("a public deploy job whose labels differ only in letter case is served", async () => {
-  world.jobs = { "deanjstone/argus": [publicDeploy({ labels: ["Self-Hosted", "Homelab", "Deploy"] })] };
-  world.privateRepos = { "deanjstone/argus": false };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ labels: ["Self-Hosted", "Homelab", "Deploy"] })] };
+  world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.equal(world.minted.length, 1);
 });

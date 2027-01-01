@@ -35,9 +35,9 @@ test("start-up beats a starting heartbeat while the stale-directory cleanup is s
     assert.deepEqual(beat.errors, []);
     assert.deepEqual(logs, ["removing stale run directories in the background"]);
 
-    finishSweep(["jit-argus-f6f984", "jit-a-app-984aff"]);
+    finishSweep(["jit-o-app-f6f984", "jit-a-app-984aff"]);
     await housekeeping;
-    assert.equal(logs.at(-1), "removed 2 stale run directories: jit-argus-f6f984, jit-a-app-984aff");
+    assert.equal(logs.at(-1), "removed 2 stale run directories: jit-o-app-f6f984, jit-a-app-984aff");
   });
 });
 

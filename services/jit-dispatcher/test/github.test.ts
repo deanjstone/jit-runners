@@ -341,11 +341,11 @@ test("deleting a runner surfaces any other failure", async () => {
 test("reports whether a repo is private", async () => {
   const { fetchImpl } = fakeGitHub({
     "GET /repos/deanjstone/a-app": { status: 200, json: { private: true } },
-    "GET /repos/deanjstone/frontend": { status: 200, json: { private: false } },
+    "GET /repos/deanjstone/f-app": { status: 200, json: { private: false } },
   });
   const github = client(fetchImpl);
   assert.equal(await github.isPrivate("deanjstone/a-app"), true);
-  assert.equal(await github.isPrivate("deanjstone/frontend"), false);
+  assert.equal(await github.isPrivate("deanjstone/f-app"), false);
 });
 
 // an earlier issue: a 304 is only as good as the server's ETag. A cached answer is re-fetched whole after a while.

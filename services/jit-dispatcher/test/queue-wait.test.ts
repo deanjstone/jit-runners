@@ -132,8 +132,8 @@ test("a job with an unreadable timestamp is left out, not counted as zero", () =
 
 test("the top three repos are by job-minutes over the whole week, not only the missed class", () => {
   const jobs = [
-    finished(1, { repo: "deanjstone/argus" }, 100),
-    finished(1, { repo: "deanjstone/argus" }, 50),
+    finished(1, { repo: "deanjstone/o-app" }, 100),
+    finished(1, { repo: "deanjstone/o-app" }, 50),
     finished(1, { repo: "deanjstone/t-app" }, 120),
     finished(1, { repo: "deanjstone/example" }, 30),
     finished(1, { repo: "deanjstone/l-app" }, 10),
@@ -141,7 +141,7 @@ test("the top three repos are by job-minutes over the whole week, not only the m
   ];
   const report = classReport(jobs, "main");
   assert.deepEqual(report.topRepos, [
-    { repo: "deanjstone/argus", jobMinutes: 150 },
+    { repo: "deanjstone/o-app", jobMinutes: 150 },
     { repo: "deanjstone/t-app", jobMinutes: 120 },
     { repo: "deanjstone/example", jobMinutes: 30 },
   ]);
@@ -154,13 +154,13 @@ test("every class is reported, in the owner's order", () => {
 test("the alert names each missed class with its p90, target and job count, and the top repos", () => {
   const jobs = [
     ...[20, 22, 25].map((wait) => finished(wait, push("main", { repo: "deanjstone/t-app" }), 30)),
-    finished(2, { repo: "deanjstone/argus" }, 90),
+    finished(2, { repo: "deanjstone/o-app" }, 90),
   ];
   const reports = queueWaitReport(jobs, new Set(["deanjstone/t-app"]));
   const text = formatAlert(reports, { days: 7, failures: [] });
   assert.match(text, /^CI queue wait over target: trunk/);
   assert.match(text, /trunk.*p90 24\.\d min.*target 15 min.*3 jobs/s);
-  assert.match(text, /deanjstone\/argus: 90 job-min/);
+  assert.match(text, /deanjstone\/o-app: 90 job-min/);
   assert.match(text, /deanjstone\/t-app: 90 job-min/);
   assert.ok(!/\bpr\b.*p90/.test(text), "a class within target is not listed as a miss");
 });

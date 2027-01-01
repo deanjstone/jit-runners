@@ -81,9 +81,9 @@ test("its .env is its own file: TMPDIR is its own, the weight is the repo's, the
 test("a deploy-slot launch writes JOB_SLOT_DEPLOY=1 and JOB_DEPLOY_SLOTS into .env", async () => {
   await writeTemplate("sleep 0.2");
   const handle = await new RunnerHost({ templateDir: template, runsDir: runs, toolCacheDir: tools, deploySlots: 2 }).launch(
-    request({ name: "jit-atto-deploy", deploySlot: true }),
+    request({ name: "jit-p-app-deploy", deploySlot: true }),
   );
-  const env = await readFile(join(runs, "jit-atto-deploy", ".env"), "utf8");
+  const env = await readFile(join(runs, "jit-p-app-deploy", ".env"), "utf8");
   assert.match(env, /^JOB_SLOT_DEPLOY=1$/m);
   assert.match(env, /^JOB_DEPLOY_SLOTS=2$/m);
   await waitFor(async () => (await handle.poll()).exited, "exit");

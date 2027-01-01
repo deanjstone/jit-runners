@@ -26,20 +26,20 @@ test("a public enrolled repo is noted as deploy-only, and the repos after it are
   const polled: string[] = [];
   const notes: string[] = [];
   const queued = await pollEnrolled({
-    repos: ["deanjstone/wiki", "deanjstone/a-app", "deanjstone/l-app"],
-    github: fakeGitHub({ "deanjstone/wiki": false }, { "deanjstone/a-app": [job("deanjstone/a-app", 1)], "deanjstone/l-app": [job("deanjstone/l-app", 2)] }, polled),
+    repos: ["deanjstone/w-app", "deanjstone/a-app", "deanjstone/l-app"],
+    github: fakeGitHub({ "deanjstone/w-app": false }, { "deanjstone/a-app": [job("deanjstone/a-app", 1)], "deanjstone/l-app": [job("deanjstone/l-app", 2)] }, polled),
     note: (line) => notes.push(line),
   });
-  assert.deepEqual(polled, ["deanjstone/wiki", "deanjstone/a-app", "deanjstone/l-app"]);
+  assert.deepEqual(polled, ["deanjstone/w-app", "deanjstone/a-app", "deanjstone/l-app"]);
   assert.deepEqual(queued.map((entry) => entry.jobId), [1, 2]);
-  assert.deepEqual(notes, ["deanjstone/wiki: public: deploy-only"]);
+  assert.deepEqual(notes, ["deanjstone/w-app: public: deploy-only"]);
 });
 
 test("a public repo's deploy job is listed", async () => {
-  const deploy: QueuedJob = { ...job("deanjstone/argus", 5), event: "push", headBranch: "deploy", headRepo: "deanjstone/argus", labels: ["self-hosted", "homelab", "deploy"] };
+  const deploy: QueuedJob = { ...job("deanjstone/o-app", 5), event: "push", headBranch: "deploy", headRepo: "deanjstone/o-app", labels: ["self-hosted", "homelab", "deploy"] };
   const queued = await pollEnrolled({
-    repos: ["deanjstone/argus"],
-    github: fakeGitHub({ "deanjstone/argus": false }, { "deanjstone/argus": [deploy] }, []),
+    repos: ["deanjstone/o-app"],
+    github: fakeGitHub({ "deanjstone/o-app": false }, { "deanjstone/o-app": [deploy] }, []),
     note: () => {},
   });
   assert.deepEqual(queued, [deploy]);
@@ -48,13 +48,13 @@ test("a public repo's deploy job is listed", async () => {
 test("a public repo with a job the dispatcher would refuse lists nothing of it and says why", async () => {
   const notes: string[] = [];
   const queued = await pollEnrolled({
-    repos: ["deanjstone/argus", "deanjstone/a-app"],
-    github: fakeGitHub({ "deanjstone/argus": false }, { "deanjstone/argus": [{ ...job("deanjstone/argus", 5), event: "pull_request" }], "deanjstone/a-app": [job("deanjstone/a-app", 1)] }, []),
+    repos: ["deanjstone/o-app", "deanjstone/a-app"],
+    github: fakeGitHub({ "deanjstone/o-app": false }, { "deanjstone/o-app": [{ ...job("deanjstone/o-app", 5), event: "pull_request" }], "deanjstone/a-app": [job("deanjstone/a-app", 1)] }, []),
     note: (line) => notes.push(line),
   });
   assert.deepEqual(queued.map((entry) => entry.jobId), [1]);
-  assert.equal(notes[0], "deanjstone/argus: public: deploy-only");
-  assert.match(notes[1] ?? "", /^warning: deanjstone\/argus is public and not served: job 5 /);
+  assert.equal(notes[0], "deanjstone/o-app: public: deploy-only");
+  assert.match(notes[1] ?? "", /^warning: deanjstone\/o-app is public and not served: job 5 /);
 });
 
 test("a private repo's queue is listed with no note", async () => {

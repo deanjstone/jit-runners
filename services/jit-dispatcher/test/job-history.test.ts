@@ -383,8 +383,8 @@ test("a repo that cannot be read is reported and the others are still collected"
       return [stubJob(repo)];
     },
   };
-  const result = await collectFinishedJobs(source, ["deanjstone/argus", "deanjstone/l-app", "deanjstone/a-app"], SINCE);
-  assert.deepEqual(result.jobs.map((entry) => entry.repo), ["deanjstone/argus", "deanjstone/a-app"]);
+  const result = await collectFinishedJobs(source, ["deanjstone/o-app", "deanjstone/l-app", "deanjstone/a-app"], SINCE);
+  assert.deepEqual(result.jobs.map((entry) => entry.repo), ["deanjstone/o-app", "deanjstone/a-app"]);
   assert.deepEqual(result.failures, [{ repo: "deanjstone/l-app", reason: "GET /repos/deanjstone/l-app/actions/runs failed: HTTP 502" }]);
 });
 
