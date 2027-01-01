@@ -421,21 +421,21 @@ test("a public repo's pull_request job gets no runner, and the dispatcher says w
 });
 
 test("a public repo's fork pull request gets no runner", async () => {
-  world.jobs = { "deanjstone/o-app": [publicDeploy({ event: "pull_request", headBranch: "main", headRepo: "someone/argus" })] };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ event: "pull_request", headBranch: "main", headRepo: "someone/o-app" })] };
   world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.deepEqual(world.minted, []);
 });
 
 test("a fork's push event is refused even when it names the deploy branch", async () => {
-  world.jobs = { "deanjstone/o-app": [publicDeploy({ headRepo: "someone/argus" })] };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ headRepo: "someone/o-app" })] };
   world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.deepEqual(world.minted, []);
 });
 
 test("a public repo with a fork job queued beside a deploy job gets no runner: the runner minted for one could take the other", async () => {
-  world.jobs = { "deanjstone/o-app": [publicDeploy({ jobId: 1 }), publicDeploy({ jobId: 2, event: "pull_request", headBranch: "feat/x", headRepo: "someone/argus", labels: ["self-hosted", "homelab"] })] };
+  world.jobs = { "deanjstone/o-app": [publicDeploy({ jobId: 1 }), publicDeploy({ jobId: 2, event: "pull_request", headBranch: "feat/x", headRepo: "someone/o-app", labels: ["self-hosted", "homelab"] })] };
   world.privateRepos = { "deanjstone/o-app": false };
   await build().tick();
   assert.deepEqual(world.minted, []);
@@ -1123,34 +1123,34 @@ test("a lane pass leaves the exit bookkeeping alone: its short queue is not the 
 
 // --- fair share: one running job per repo while another repo waits -------------
 
-const ARGUS = "deanjstone/o-app";
+const REPO_A = "deanjstone/o-app";
 const BUDGET = "deanjstone/l-app";
 
 test("fair share: a burst from repo A does not hold the second slot while repo B waits", async () => {
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 }), queued({ repo: ARGUS, jobId: 2, createdAt: "2026-11-03T10:00:01Z" }), queued({ repo: ARGUS, jobId: 3, createdAt: "2026-11-03T10:00:02Z" })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 }), queued({ repo: REPO_A, jobId: 2, createdAt: "2026-11-03T10:00:01Z" }), queued({ repo: REPO_A, jobId: 3, createdAt: "2026-11-03T10:00:02Z" })],
   };
   const dispatcher = build();
   await dispatcher.tick();
-  assert.deepEqual(world.launched.map((runner) => runner.repo), [ARGUS]);
+  assert.deepEqual(world.launched.map((runner) => runner.repo), [REPO_A]);
   world.jobs[BUDGET] = [queued({ repo: BUDGET, jobId: 9, createdAt: "2026-11-03T10:05:00Z" })];
   await dispatcher.tick();
-  assert.deepEqual(world.launched.map((runner) => runner.repo), [ARGUS, BUDGET], "B takes the second slot ahead of A's older jobs");
+  assert.deepEqual(world.launched.map((runner) => runner.repo), [REPO_A, BUDGET], "B takes the second slot ahead of A's older jobs");
   assert.match(world.logs.join("\n"), /started jit-l-app-2 for deanjstone\/l-app \(queue head: job 9, .*class=pr,fairshare=skip deanjstone\/o-app\)/);
 });
 
 test("fair share: repo A alone uses every free slot", async () => {
-  world.jobs = { [ARGUS]: [queued({ repo: ARGUS, jobId: 1 }), queued({ repo: ARGUS, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })] };
+  world.jobs = { [REPO_A]: [queued({ repo: REPO_A, jobId: 1 }), queued({ repo: REPO_A, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })] };
   const dispatcher = build();
   await dispatcher.tick();
   await dispatcher.tick();
-  assert.deepEqual(world.launched.map((runner) => runner.repo), [ARGUS, ARGUS]);
+  assert.deepEqual(world.launched.map((runner) => runner.repo), [REPO_A, REPO_A]);
   assert.doesNotMatch(world.logs.join("\n"), /fairshare/);
 });
 
 test("fair share: repo A takes the second slot once B has nothing queued", async () => {
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 }), queued({ repo: ARGUS, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 }), queued({ repo: REPO_A, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
     [BUDGET]: [],
   };
   const dispatcher = build();
@@ -1162,7 +1162,7 @@ test("fair share: repo A takes the second slot once B has nothing queued", async
 test("fair share: no repo starts a second job while another waits, however many repos run", async () => {
   world.capacity = 3;
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 }), queued({ repo: ARGUS, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 }), queued({ repo: REPO_A, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
     [BUDGET]: [queued({ repo: BUDGET, jobId: 5, createdAt: "2026-11-03T10:00:02Z" }), queued({ repo: BUDGET, jobId: 6, createdAt: "2026-11-03T10:00:03Z" })],
     "deanjstone/a-app": [queued({ repo: "deanjstone/a-app", jobId: 7, createdAt: "2026-11-03T10:00:04Z" })],
   };
@@ -1170,17 +1170,17 @@ test("fair share: no repo starts a second job while another waits, however many 
   await dispatcher.tick();
   await dispatcher.tick();
   await dispatcher.tick();
-  assert.deepEqual(world.launched.map((runner) => runner.repo), [ARGUS, BUDGET, "deanjstone/a-app"]);
+  assert.deepEqual(world.launched.map((runner) => runner.repo), [REPO_A, BUDGET, "deanjstone/a-app"]);
 });
 
 test("fair share applies first, then class order picks within the eligible set", async () => {
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 })],
   };
   const dispatcher = build();
   await dispatcher.tick();
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 }), queued({ repo: ARGUS, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 }), queued({ repo: REPO_A, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
     [BUDGET]: [queued({ repo: BUDGET, jobId: 5, event: "push", headBranch: "deploy", createdAt: "2026-11-03T10:00:02Z" })],
   };
   await dispatcher.tick();
@@ -1190,20 +1190,20 @@ test("fair share applies first, then class order picks within the eligible set",
 
 test("fair share: a weight-2 job starts only when both slots are free, and is its repo's one job", async () => {
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 })],
   };
   const dispatcher = build({ [BUDGET]: 2 });
   await dispatcher.tick();
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 }), queued({ repo: ARGUS, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 }), queued({ repo: REPO_A, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
     [BUDGET]: [queued({ repo: BUDGET, jobId: 5, createdAt: "2026-11-03T10:00:02Z" })],
   };
   await dispatcher.tick();
   assert.equal(world.launched.length, 1, "A's second job is skipped for fair share and B's weight-2 job waits for both slots");
   world.launched[0]?.exit(true);
-  world.jobs[ARGUS] = [];
+  world.jobs[REPO_A] = [];
   await dispatcher.tick();
-  assert.deepEqual(world.launched.map((runner) => [runner.repo, runner.weight]), [[ARGUS, 1], [BUDGET, 2]]);
+  assert.deepEqual(world.launched.map((runner) => [runner.repo, runner.weight]), [[REPO_A, 1], [BUDGET, 2]]);
 });
 
 test("fair share: a running weight-2 job is its repo's one job, so its repo's next job yields to another repo", async () => {
@@ -1213,23 +1213,23 @@ test("fair share: a running weight-2 job is its repo's one job, so its repo's ne
   await dispatcher.tick();
   world.jobs = {
     [BUDGET]: [queued({ repo: BUDGET, jobId: 1 }), queued({ repo: BUDGET, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 5, createdAt: "2026-11-03T10:00:02Z" })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 5, createdAt: "2026-11-03T10:00:02Z" })],
   };
   await dispatcher.tick();
-  assert.deepEqual(world.launched.map((runner) => [runner.repo, runner.weight]), [[BUDGET, 2], [ARGUS, 1]]);
+  assert.deepEqual(world.launched.map((runner) => [runner.repo, runner.weight]), [[BUDGET, 2], [REPO_A, 1]]);
 });
 
 test("fair share: once B's only job has a runner of its own, B no longer holds A back", async () => {
   world.capacity = 3;
   world.jobs = {
-    [ARGUS]: [queued({ repo: ARGUS, jobId: 1 }), queued({ repo: ARGUS, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
+    [REPO_A]: [queued({ repo: REPO_A, jobId: 1 }), queued({ repo: REPO_A, jobId: 2, createdAt: "2026-11-03T10:00:01Z" })],
     [BUDGET]: [queued({ repo: BUDGET, jobId: 5, createdAt: "2026-11-03T10:00:02Z" })],
   };
   const dispatcher = build();
   await dispatcher.tick();
   await dispatcher.tick();
   await dispatcher.tick();
-  assert.deepEqual(world.launched.map((runner) => runner.repo), [ARGUS, BUDGET, ARGUS]);
+  assert.deepEqual(world.launched.map((runner) => runner.repo), [REPO_A, BUDGET, REPO_A]);
 });
 
 test("a runner minted for a deploy job that is not the Release test carries the deploy label, and the start line says so", async () => {
